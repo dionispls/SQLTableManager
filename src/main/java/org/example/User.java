@@ -1,6 +1,6 @@
 package org.example;
 
-public class Record {
+public class User {
     private final int id;
     private final String name;
     private final int age;
@@ -8,7 +8,7 @@ public class Record {
     private final String city;
     private final String createdAt;
 
-    public Record(int id, String name, int age, String email, String city, String createdAt) {
+    public User(int id, String name, int age, String email, String city, String createdAt) {
         this.id = id;
         this.name = name;
         this.age = age;

@@ -1,33 +1,43 @@
 package org.example;
 
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
-public class Main {
+@SpringBootApplication
+public class Main{
 
-    public static void main(String[] args) throws SQLException {
-        System.out.println("Введите 'start', чтобы начать программу или 'exit' чтобы выйти.");
-
-        Scanner scanner = new Scanner(System.in);
-        while (true) {
-            String command = scanner.nextLine();
-
-            if (command.equals("exit")) {
-                System.out.println("Пока!");
-                break;
-            }
-            else if (command.equals("start")) {
-                System.out.println("Привет!");
-                runApp(scanner);
-            }
-        }
+    public static void main(String[] args) {
+        SpringApplication.run(Main.class, args);
     }
 
-    private static void runApp(Scanner scanner) throws SQLException {
-        String dbFilePath = "data/app_database.db";
-        TableManager tm = new TableManager(dbFilePath);
+    @Bean
+    public CommandLineRunner run(TableManager tm) {
+        return args -> {
+            System.out.println("Введите 'start', чтобы начать программу или 'exit' чтобы выйти.");
 
+            Scanner scanner = new Scanner(System.in);
+            while (true) {
+                String command = scanner.nextLine();
+
+                if (command.equals("exit")) {
+                    System.out.println("Пока!");
+                    break;
+                }
+                else if (command.equals("start")) {
+                    System.out.println("Привет!");
+                    runApp(scanner, tm);
+                }
+            }
+        };
+    }
+
+    private void runApp(Scanner scanner, TableManager tm) throws SQLException {
         tm.init();
 
         while (true) {
@@ -50,19 +60,19 @@ public class Main {
         }
     }
 
-    private static void getAllRecords(TableManager tm) throws SQLException {
-        List<Record> records = tm.getAll();
+    private void getAllRecords(TableManager tm) throws SQLException {
+        List<User> records = tm.getAll();
         if (records.isEmpty()) {
             System.out.println("Таблица пустая.");
         }
         else {
-            for (Record record : records) {
+            for (User record : records) {
                 System.out.println(record);
             }
         }
     }
 
-    private static void getByIdRecord(Scanner scanner, TableManager tm) throws SQLException {
+    private void getByIdRecord(Scanner scanner, TableManager tm) throws SQLException {
         if (tm.isTableEmpty()) {
             System.out.println("Таблица пустая.");
         }
@@ -75,7 +85,7 @@ public class Main {
 
         try {
             int id = Integer.parseInt(input);
-            Record records = tm.getById(id);
+            User records = tm.getById(id);
             if (records == null) {
                 System.out.println("Запись с ID=" + id + " не найдена.");
             }
@@ -88,7 +98,7 @@ public class Main {
     }
     }
 
-    private static void insertRecord(Scanner scanner, TableManager tm) throws SQLException {
+    private void insertRecord(Scanner scanner, TableManager tm) throws SQLException {
         System.out.print("Имя: ");
         String name = scanner.nextLine();
         if (name.equalsIgnoreCase("exit")) exitFromApp();
@@ -119,7 +129,7 @@ public class Main {
         System.out.println("Запись добавлена. ID = " + newId);
     }
 
-    private static void exitFromApp() {
+    private void exitFromApp() {
         System.out.println("Пока!");
         System.exit(0);
     }
